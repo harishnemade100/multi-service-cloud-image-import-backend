@@ -1,10 +1,11 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "5d057663c68d70df9ff70ff47a477720408c5b93a8c43956bb58538af111372f"
+            "sha256": "d05ebe467cce85595816378dcd2c4f8ccc642d00a0aaa5f434647f4b0b35fbb5"
         },
         "pipfile-spec": 6,
         "requires": {
+            "python_full_version": "3.11.0",
             "python_version": "3.11"
         },
         "sources": [
@@ -183,15 +184,6 @@
             ],
             "markers": "python_version >= '2.7' and python_version not in '3.0, 3.1, 3.2'",
             "version": "==2.9.0.post0"
-        },
-        "redis": {
-            "hashes": [
-                "sha256:23c52b208f92b56103e17c5d06bdc1a6c2c0b3106583985a76a18f83b265de2b",
-                "sha256:b1cc3cfa5a2cb9c2ab3ba700864fb0ad75617b41f01352ce5779dabf6d5f9c3c"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '3.10'",
-            "version": "==7.1.0"
         },
         "requests": {
             "hashes": [
