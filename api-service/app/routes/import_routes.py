@@ -1,7 +1,7 @@
 import uuid
 from fastapi import APIRouter
-from schemas.import_schema import ImportRequest
-from queue.redis_queue import enqueue_job, init_job
+from app.schemas.import_schema import ImportRequest
+from app.queue.redis_queue import enqueue_job, init_job
 
 router = APIRouter(prefix="/import")
 

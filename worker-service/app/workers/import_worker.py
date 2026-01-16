@@ -1,35 +1,38 @@
-import json
-import redis
-from providers.google_drive import fetch_images as gdrive
-from providers.dropbox import fetch_images as dropbox
-from storage.s3_client import upload_stream
-from services.metadata_client import save_metadata
-from config import REDIS_URL
+import logging
+from utils.retry import retry
+from storage.s3_client import upload_file
+from clients.metadata_client import save_image_metadata
 
-redis_client = redis.Redis.from_url(REDIS_URL, decode_responses=True)
+def process_image(file):
+    """
+    file object must contain:
+    - id
+    - name
+    - size
+    - mime_type
+    - content (bytes or stream)
+    """
 
-def run_worker():
-    while True:
-        _, job = redis_client.brpop("import_jobs")
-        payload = json.loads(job)
-        job_id = payload["job_id"]
+    def task():
+        storage_path = upload_file(
+            file_stream=file.content,
+            filename=file.name
+        )
 
-        redis_client.hset(f"job:{job_id}", "status", "IN_PROGRESS")
+        metadata = {
+            "name": file.name,
+            "google_drive_id": file.id,
+            "size": file.size,
+            "mime_type": file.mime_type,
+            "storage_path": storage_path,
+            "source": "google_drive"
+        }
 
-        try:
-            files = gdrive(payload["folder_url"]) if payload["source"] == "google_drive" else dropbox(payload["folder_url"])
+        save_image_metadata(metadata)
 
-            for f in files:
-                path = upload_stream(f["name"], f["stream"])
-                save_metadata({
-                    "name": f["name"],
-                    "external_id": f["external_id"],
-                    "size": f["size"],
-                    "mime_type": f["mime_type"],
-                    "storage_path": path,
-                    "source": payload["source"]
-                })
+        logging.info(
+            "Image imported",
+            extra={"google_drive_id": file.id}
+        )
 
-            redis_client.hset(f"job:{job_id}", "status", "COMPLETED")
-        except Exception:
-            redis_client.hset(f"job:{job_id}", "status", "FAILED")
+    retry(task)

@@ -1,0 +1,61 @@
+services:
+
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - internal
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - internal
+
+  api-service:
+    build: ./api-service
+    container_name: api-service
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - internal
+      - public
+
+  worker-service:
+    build: ./worker-service
+    container_name: worker-service
+    env_file: .env
+    depends_on:
+      - redis
+    networks:
+      - internal
+
+  metadata-service:
+    build: ./metadata-service
+    container_name: metadata-service
+    env_file: .env
+    ports:
+      - "8001:8000"
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - internal
+
+networks:
+  internal:
+  public:
+
+volumes:
+  mysql_data:

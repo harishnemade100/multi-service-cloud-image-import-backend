@@ -1,24 +1,24 @@
+import os
+from urllib.parse import quote_plus
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-from config import DATABASE_URL
+
+DB_USER = os.getenv("MYSQL_USER", "root")
+DB_PASSWORD_RAW = os.getenv("MYSQL_ROOT_PASSWORD")
+DB_PASSWORD = quote_plus(DB_PASSWORD_RAW) 
+DB_NAME = os.getenv("MYSQL_DATABASE")
+DB_HOST = os.getenv("MYSQL_HOST", "mysql")
+PORT = os.getenv("MYSQL_PORT", 3306)
+
+DATABASE_URL = (
+    f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{PORT}/{DB_NAME}"
+)
 
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    pool_recycle=3600
+    pool_recycle=1800
 )
 
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
-
+SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()

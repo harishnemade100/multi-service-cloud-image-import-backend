@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from queue.redis_queue import get_job
+from app.queue.redis_queue import get_job
 
 router = APIRouter(prefix="/jobs")
 
