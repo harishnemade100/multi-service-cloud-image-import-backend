@@ -12,7 +12,7 @@ def import_google_drive(req: ImportRequest):
     enqueue_job({
         "job_id": job_id,
         "source": "google_drive",
-        "folder_url": req.folder_url
+        "folder_url":str(req.folder_url) 
     })
     return {"job_id": job_id}
 
@@ -23,6 +23,6 @@ def import_dropbox(req: ImportRequest):
     enqueue_job({
         "job_id": job_id,
         "source": "dropbox",
-        "folder_url": req.folder_url
+        "folder_url": str(req.folder_url) 
     })
     return {"job_id": job_id}
